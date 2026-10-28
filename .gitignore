@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+
+# Arduino FHS ビルド成果物（nix-build生成物。/nix/storeへのシンボリックリンク）
+firmware/.arduino-ide
+
+# YOLOの基本モデル（ultralyticsが初回実行で自動DLするのでコミット不要・重い）
+pc/yolov8*.pt
+
+# 学習の実行成果物（train_tissue.py で再生成される）
+pc/runs/
+
+# データセットの退避・間違い版（trash_dataset 本体はコミットする）
+pc/trash_dataset_*/
+
+# コミットするもの（念のため明記）:
+#   pc/tissue_model.pt   … 学習済みティッシュ分類モデル（再DL不可なので共有する）
+#   pc/trash_dataset/    … 学習データ（再学習用に共有する）
+#   sound/mp3/*.mp3      … 効果音
