@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GomiIoT v2 システム構成図</title>
+<style>
+  :root{
+    --bg:#0f1521; --card:#1a2336; --ink:#eef3fb; --sub:#9db0cc; --line:#32466a;
+    --cyan:#2bd4ee; --green:#36e59f; --red:#ff5c6c; --yellow:#ffd34e; --purple:#b48cff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+    line-height:1.6;padding:28px 16px 60px}
+  .wrap{max-width:900px;margin:0 auto}
+  h1{text-align:center;font-size:clamp(24px,5vw,36px);margin-bottom:4px;
+    background:linear-gradient(90deg,var(--cyan),var(--green));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .subtitle{text-align:center;color:var(--sub);margin-bottom:34px;font-size:15px}
+  h2{font-size:19px;margin:36px 0 16px;padding-left:12px;border-left:4px solid var(--cyan)}
+
+  .node{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:14px 18px;text-align:center}
+  .node .t{font-weight:700;font-size:16px}
+  .node .s{color:var(--sub);font-size:13px;margin-top:3px}
+  .brain{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan),0 8px 28px rgba(43,212,238,.25)}
+  .brain .t{color:var(--cyan);font-size:19px}
+
+  .arrow{text-align:center;color:var(--sub);font-size:22px;line-height:1;margin:6px 0}
+  .lbl{text-align:center;color:var(--sub);font-size:12px;margin-top:4px}
+
+  /* hardware fan-out */
+  .center{max-width:360px;margin:0 auto}
+  .fan{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:8px}
+  .peri{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+  .peri .ico{font-size:30px}
+  .peri .t{font-weight:700;font-size:15px;margin-top:6px}
+  .peri .s{color:var(--sub);font-size:12px;margin-top:3px}
+  .peri .conn{font-size:11px;color:var(--purple);margin-top:6px;border-top:1px dashed var(--line);padding-top:5px}
+
+  /* flow */
+  .flow .step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;text-align:center}
+  .flow .step b{color:var(--ink)}
+  .branch{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px}
+  .win{background:linear-gradient(180deg,rgba(54,229,159,.14),transparent);border:1px solid var(--green);border-radius:14px;padding:16px;text-align:center}
+  .lose{background:linear-gradient(180deg,rgba(255,92,108,.14),transparent);border:1px solid var(--red);border-radius:14px;padding:16px;text-align:center}
+  .win .h{color:var(--green);font-weight:800;font-size:17px}
+  .lose .h{color:var(--red);font-weight:800;font-size:17px}
+  .win .d,.lose .d{color:var(--sub);font-size:13px;margin-top:6px}
+
+  /* mechanism */
+  .mech{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+  .mcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .mcard .n{display:inline-block;background:var(--yellow);color:#20170a;font-weight:800;
+    border-radius:7px;padding:1px 9px;font-size:13px;margin-bottom:8px}
+  .mcard h3{font-size:15px;margin-bottom:4px}
+  .mcard p{color:var(--sub);font-size:13px}
+
+  .parts{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+  .parts td{border:1px solid var(--line);padding:9px 12px}
+  .parts td:first-child{color:var(--cyan);font-weight:700;white-space:nowrap}
+  .parts td:last-child{color:var(--sub)}
+  .note{background:rgba(255,211,78,.08);border:1px solid var(--yellow);border-radius:12px;
+    padding:14px 16px;color:var(--ink);font-size:14px;margin-top:14px}
+  .note b{color:var(--yellow)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>GomiIoT v2 構成図</h1>
+  <p class="subtitle">置き型・黒ひげ危機一発式ゴミ箱 ／ 全部マイコンで自己完結（PC・ネット不要）</p>
+
+  <!-- ===== 1. ハードウェア構成 ===== -->
+  <h2>① ハードウェア構成（マイコン2個）</h2>
+  <div class="center">
+    <div class="node brain">
+      <div class="t">🧠 XIAO ESP32S3 Sense</div>
+      <div class="s">脳＋カメラ（1個で全部）<br>投入検知・気まぐれ判定・各制御</div>
+    </div>
+  </div>
+  <div class="arrow">▽ ぶら下がる（全部ケーブル直結・無線なし）</div>
+  <div class="fan">
+    <div class="peri"><div class="ico">😊</div><div class="t">ESP32ディスプレイ</div><div class="s">顔（表情）</div><div class="conn">USBシリアル接続</div></div>
+    <div class="peri"><div class="ico">🔊</div><div class="t">DFPlayer＋スピーカー</div><div class="s">効果音</div><div class="conn">シリアル接続</div></div>
+    <div class="peri"><div class="ico">🎢</div><div class="t">排出機構</div><div class="s">バネ発射＋モーター再装填</div><div class="conn">GPIO（モーター/ラッチ）</div></div>
+    <div class="peri"><div class="ico">👁️</div><div class="t">内蔵カメラ</div><div class="s">投入ゴミを見る</div><div class="conn">XIAOに内蔵</div></div>
+  </div>
+
+  <!-- ===== 2. 動作フロー ===== -->
+  <h2>② 動作フロー（黒ひげゲーム）</h2>
+  <div class="flow">
+    <div class="step">🗑️ <b>ゴミを投入</b></div>
+    <div class="arrow">▽</div>
+    <div class="step">👁️ <b>投入検知</b>（カメラが変化を見る）</div>
+    <div class="arrow">▽</div>
+    <div class="step">🎲 <b>気まぐれ判定</b>　運 ＋ 特徴(色/大きさ) ＋ 乱数　<span style="color:var(--sub)">※溜まるほど危険UP</span></div>
+    <div class="arrow">▽ ▽</div>
+    <div class="branch">
+      <div class="win">
+        <div class="h">◎ アタリ（受け取り）</div>
+        <div class="d">😊 嬉しい顔＋褒め音<br>ゴミはそのまま溜まる<br>（ただのゴミ箱として機能）</div>
+      </div>
+      <div class="lose">
+        <div class="h">✗ ハズレ</div>
+        <div class="d">😠 怒り顔＋「アウトー！」<br>排出機構が発射！<br><b style="color:var(--red)">溜まったゴミを上から全部噴出</b><br>→ その人が拾う</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 3. 排出機構 ===== -->
+  <h2>③ 排出機構（黒ひげ式・上から噴出・自動リセット）</h2>
+  <div class="mech">
+    <div class="mcard"><span class="n">通常</span><h3>溜める</h3><p>床は下、ラッチで固定。上にゴミが溜まっていく。</p></div>
+    <div class="mcard"><span class="n">発射</span><h3>バコーン↑</h3><p>ラッチ解除 → バネで床が一気に上昇 → ゴミが上から噴出。</p></div>
+    <div class="mcard"><span class="n">装填</span><h3>自動リセット</h3><p>モーターが床を引き下げ、バネを再圧縮。リミットスイッチで停止＆ラッチ固定。</p></div>
+  </div>
+  <div style="text-align:center;margin:18px 0 6px;font-size:14px;color:var(--sub)">役割分担</div>
+  <table class="parts">
+    <tr><td>バネ</td><td>噴出の力（一気に押し上げる）約2〜4kgf</td></tr>
+    <tr><td>ギアモーター(12V)</td><td>バネを再圧縮＝自動装填（ゆっくり溜める係）</td></tr>
+    <tr><td>ラッチ（小型サーボ/ソレノイド）</td><td>引き金（一瞬で解放するだけ）</td></tr>
+    <tr><td>リミットスイッチ</td><td>「装填完了」位置でモーター停止</td></tr>
+    <tr><td>昇降床＋ガイド棒</td><td>ゴミを乗せて上下（ストローク10〜15cm）</td></tr>
+  </table>
+  <div class="note">
+    <b>設計の勘どころ：</b>発射の瞬間はモーターを切り離す（ワイヤーのスラック or カム方式）。
+    ソレノイド直押しはストローク不足で✗、硬いバネ直付けは力が相殺されて✗。
+    ゴミは軽量ダミー（丸めた紙/スポンジ）で<b>500g未満</b>・箱深さ20cm想定 → 卓上サイズの機構で成立。
+  </div>
+
+</div>
+</body>
+</html>

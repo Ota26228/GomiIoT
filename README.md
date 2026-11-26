@@ -65,8 +65,8 @@ GomiIoT/
   - つまみ: INTAKE_MOTION_TH(感度) / INTAKE_COOLDOWN。手動 curl /classify も併用可
 - [x] **カメラmDNS化: gomi-cam-front.local / gomi-cam-intake.local でIP手打ち完全廃止**
   - CameraWebServer.ino に #define CAM_HOST + MDNS.begin。2台は同ファーム→焼く前にCAM_HOSTをfront/intakeに書換
-  - PC側は NixOS avahi に nssmdns4=true 追加(dotfiles→rebuild)で *.local を解決
-  - ハマり: nix-shell内のOpenCV(ffmpeg)は *.local を解決できない(nixのglibcがnss-mdns不可)。
+  - PC側は NixOS avahi に nssmdns4=true 追加(dotfiles→rebuild)で \*.local を解決
+  - ハマり: nix-shell内のOpenCV(ffmpeg)は \*.local を解決できない(nixのglibcがnss-mdns不可)。
     pingは通るのにpc_serverだけ"Failed to resolve hostname"。→ pc_serverに resolve_url() を追加し
     system の avahi-resolve-host-name でIPに直してからVideoCaptureに渡す(nix-shell内でも効く)
   - ハマり: カメラが開けないと camera_loop が return→pc_server終了→ESP32が「取得失敗」。
@@ -86,10 +86,11 @@ GomiIoT/
   - コンデンサは無しでも動いた(モーターが別ポートで制御ESP32と電源分離のため)。リセットするなら足す
   - 必要部品: 5ポート(最低5)USBバッテリー / 1→2 USB分配 or ポート数 / USB電源取り出しモジュール / ブレボ+ジャンパー
   - ハマり: 共通GND(ESP32 GND↔L298N GND)を繋がないとIN信号が効かずモーター無反応。ENA/ENBジャンパーも要
-- [ ] 声(DFPlayer) / 筐体 / 電源の本番化(5ポートバッテリー調達)  ← 残り
+- [ ] 声(DFPlayer) / 筐体 / 電源の本番化(5ポートバッテリー調達) ← 残り
 - [保留] お尻排出(サーボ)：一旦ナシにして他を完成させる方針（2026-10-23）
 
 ### ハマりメモ（この基板の注意）
+
 - 書き込み/Serial用ポートは **CH343 UART変換(`/dev/ttyACM0`, USB ID 1a86:55d3)** で、ESP32の **UART0(GPIO43/44)** に接続。
 - このポートでSerialを見るには **Tools → USB CDC On Boot = `Disabled`**（Enabledだと native USB 側に出て文字化け/無表示）。
 - → GPIO43/44 は Serial 用に空けておく。

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GomiIoT — 気まぐれなゴミ箱ロボット</title>
+<style>
+  :root{
+    --bg:#0e1420; --card:#161f30;
+    --ink:#eaf0fa; --sub:#9fb0c9; --line:#2a3a54;
+    --cyan:#22d3ee; --green:#34e4a8; --red:#ff5a6a; --yellow:#ffd34e;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:radial-gradient(1200px 600px at 70% -10%, #1a2740 0%, var(--bg) 55%);
+    color:var(--ink);
+    font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;
+    line-height:1.75; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+  section{padding:54px 0}
+
+  /* ===== Hero ===== */
+  .hero{
+    text-align:center;padding:72px 20px 48px;
+    background:linear-gradient(180deg, rgba(34,211,238,.10), transparent 70%);
+    border-bottom:1px solid var(--line);
+  }
+  .face{font-size:84px;line-height:1;filter:drop-shadow(0 8px 24px rgba(34,211,238,.35))}
+  .hero h1{font-size:clamp(34px,7vw,66px);letter-spacing:.04em;margin:14px 0 4px;
+    background:linear-gradient(90deg,var(--cyan),var(--green));
+    -webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+  .hero .jp{font-size:clamp(18px,3.4vw,26px);color:var(--ink);font-weight:700;margin-bottom:10px}
+  .hero .tag{color:var(--sub);font-size:clamp(14px,2.6vw,18px)}
+  .badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+  .badge{background:var(--card);border:1px solid var(--line);border-radius:999px;
+    padding:7px 16px;font-size:14px;color:var(--sub)}
+  .badge b{color:var(--cyan)}
+
+  h2{font-size:clamp(22px,4vw,30px);margin-bottom:6px;display:flex;align-items:center;gap:12px}
+  h2 .n{font-size:16px;color:var(--cyan);border:1.5px solid var(--cyan);border-radius:8px;
+    padding:2px 9px;font-weight:700}
+  .lead{color:var(--sub);margin-bottom:26px;font-size:16px}
+
+  /* ===== Cards ===== */
+  .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+  .card .ico{font-size:38px;line-height:1}
+  .card h3{margin:12px 0 6px;font-size:19px}
+  .card p{color:var(--sub);font-size:15px}
+
+  /* ===== Flow ===== */
+  .flow{display:flex;flex-direction:column;gap:12px}
+  .step{display:flex;gap:16px;align-items:flex-start;background:var(--card);
+    border:1px solid var(--line);border-left:4px solid var(--cyan);border-radius:14px;padding:16px 18px}
+  .step .num{flex:0 0 36px;height:36px;width:36px;border-radius:50%;
+    background:linear-gradient(135deg,var(--cyan),var(--green));color:#06263a;
+    display:grid;place-items:center;font-weight:800}
+  .step b{color:var(--ink)} .step span{color:var(--sub);font-size:15px}
+
+  /* ===== Tech table ===== */
+  .tech{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .tech .row{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .tech .k{color:var(--cyan);font-weight:700;font-size:16px}
+  .tech .v{color:var(--sub);font-size:14px;margin-top:3px}
+
+  /* ===== Reactions ===== */
+  .react{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+  .rc{border-radius:18px;padding:24px;text-align:center;border:1px solid var(--line)}
+  .rc .e{font-size:56px}
+  .rc .t{font-weight:800;font-size:20px;margin-top:8px}
+  .rc .d{color:var(--sub);font-size:14px;margin-top:4px}
+  .rc.ok{background:linear-gradient(180deg,rgba(52,228,168,.14),transparent)}
+  .rc.ok .t{color:var(--green)}
+  .rc.no{background:linear-gradient(180deg,rgba(255,90,106,.14),transparent)}
+  .rc.no .t{color:var(--red)}
+  .rc.mv{background:linear-gradient(180deg,rgba(34,211,238,.14),transparent)}
+  .rc.mv .t{color:var(--cyan)}
+
+  .quote{background:var(--card);border:1px dashed var(--line);border-radius:18px;
+    padding:26px;text-align:center;color:var(--ink);font-size:clamp(17px,3vw,22px);font-weight:700}
+  .quote span{color:var(--yellow)}
+
+  footer{border-top:1px solid var(--line);padding:30px 20px 50px;text-align:center;color:var(--sub);font-size:14px}
+  .hl{color:var(--green);font-weight:700}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="face">🗑️🤖</div>
+  <h1>GomiIoT</h1>
+  <div class="jp">気まぐれなゴミ箱ロボット</div>
+  <p class="tag">人に近づき、ゴミを受け取り、分別して、顔と声で反応する — ちょっと気分屋な相棒。</p>
+  <div class="badges">
+    <span class="badge">🎥 AIで人を追う</span>
+    <span class="badge">♻️ <b>自作AI</b>でゴミ分別</span>
+    <span class="badge">😊 表情＋効果音</span>
+    <span class="badge">🔌 電源ONだけで動く</span>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- 1. 何をする -->
+  <section>
+    <h2><span class="n">1</span>何をするロボット？</h2>
+    <p class="lead">カメラで世界を見て、自分で考えて動く「生きてるみたいなゴミ箱」です。</p>
+    <div class="grid">
+      <div class="card"><div class="ico">👀</div><h3>人を見つけて追う</h3>
+        <p>前方カメラで人を検出。近づいて、目の前まで来たらちゃんと止まります。</p></div>
+      <div class="card"><div class="ico">🔄</div><h3>いなければ探す</h3>
+        <p>誰もいないとキョロキョロ回って人を探す「探索モード」。</p></div>
+      <div class="card"><div class="ico">♻️</div><h3>ゴミを分別</h3>
+        <p>投入口に入れた物をAIが判定。燃えるゴミ（ティッシュ）は受け取り、それ以外は拒否。</p></div>
+      <div class="card"><div class="ico">😊</div><h3>感情で反応</h3>
+        <p>顔ディスプレイの表情と効果音で、喜んだり怒ったり。</p></div>
+    </div>
+  </section>
+
+  <!-- 2. 反応 -->
+  <section>
+    <h2><span class="n">2</span>3つの顔</h2>
+    <p class="lead">状況に合わせて表情と音が変わります。</p>
+    <div class="react">
+      <div class="rc mv"><div class="e">🤖</div><div class="t">MOVING</div><div class="d">人を見つけて追いかけ中</div></div>
+      <div class="rc ok"><div class="e">😊</div><div class="t">THANK YOU</div><div class="d">ゴミを受け取った！（嬉しい音）</div></div>
+      <div class="rc no"><div class="e">😠</div><div class="t">NO!</div><div class="d">違うものは拒否（怒りの音）</div></div>
+    </div>
+  </section>
+
+  <!-- 3. 仕組み -->
+  <section>
+    <h2><span class="n">3</span>どうやって動いてる？</h2>
+    <p class="lead"><span class="hl">「重い頭脳はPC、軽い体はマイコン」</span>と役割を分ける“サーバー方式”。安い部品で高度なAIを実現しました。</p>
+    <div class="flow">
+      <div class="step"><div class="num">1</div><div><b>カメラが見る</b><br><span>小型マイコン（XIAO）のカメラ映像をWiFiでPCへ送信</span></div></div>
+      <div class="step"><div class="num">2</div><div><b>PCのAIが考える</b><br><span>画像認識AI（YOLO）で「人はどこ？」「このゴミは何？」を解析</span></div></div>
+      <div class="step"><div class="num">3</div><div><b>マイコンが動く</b><br><span>PCの指令を受けてモーターで走行・顔を表示・音を再生</span></div></div>
+      <div class="step"><div class="num">4</div><div><b>反応する</b><br><span>人を追い、ゴミを分別し、表情と声でリアクション</span></div></div>
+    </div>
+  </section>
+
+  <!-- 4. 技術 -->
+  <section>
+    <h2><span class="n">4</span>使った技術</h2>
+    <p class="lead">既製品で足りない所は、自分で作って解決しました。</p>
+    <div class="tech">
+      <div class="row"><div class="k">🧠 YOLO（物体検出AI）</div><div class="v">人の検出に使用。体の一部だけ・動いていても見つけられる。</div></div>
+      <div class="row"><div class="k">♻️ 自作AIモデル</div><div class="v">ティッシュを認識する専用AIを、写真を集めて自分で学習させた。</div></div>
+      <div class="row"><div class="k">📷 映像ストリーミング</div><div class="v">カメラ映像をWiFiでリアルタイムにPCへ配信（MJPEG）。</div></div>
+      <div class="row"><div class="k">🔌 自動ネット接続（mDNS）</div><div class="v">IP設定不要。電源を入れるだけで全機器が自動で繋がる。</div></div>
+      <div class="row"><div class="k">⚙️ ESP32マイコン ×4</div><div class="v">カメラ2・顔ディスプレイ・モーター制御を分担。</div></div>
+      <div class="row"><div class="k">🗺️ センサーレス検知</div><div class="v">ゴミ投入も、カメラ映像の変化だけで検知（物理センサ不使用）。</div></div>
+    </div>
+  </section>
+
+  <!-- 5. 気まぐれ -->
+  <section>
+    <h2><span class="n">5</span>“気まぐれ”がコンセプト</h2>
+    <p class="lead">完璧じゃないのが、このロボットの魅力。</p>
+    <div class="quote">
+      AIも人間と同じで、たまに<span>気まぐれ</span>。<br>
+      見分けられる物にだけ反応する“気分屋のゴミ箱”。<br>
+      <span>誤判定もエンタメ</span>として楽しんでください 🎭
+    </div>
+  </section>
+
+  <!-- 6. 遊び方 -->
+  <section>
+    <h2><span class="n">6</span>遊んでみて！</h2>
+    <div class="grid">
+      <div class="card"><div class="ico">🙋</div><h3>前に立つ</h3><p>こっちに近づいてきます。離れると探し始めるかも。</p></div>
+      <div class="card"><div class="ico">🧻</div><h3>ティッシュを入れる</h3><p>うまくいけば「ありがとう！」と喜びます。</p></div>
+      <div class="card"><div class="ico">🥫</div><h3>違う物を入れる</h3><p>「NO!」と怒られます（それも含めてお楽しみ）。</p></div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <div style="font-size:26px">🗑️🤖</div>
+  <p><b style="color:var(--ink)">GomiIoT</b> — 気まぐれなゴミ箱ロボット</p>
+  <p>IFLINK EXPO 出展作品 ／ IoT × AI 作品</p>
+</footer>
+
+</body>
+</html>

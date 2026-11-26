@@ -113,6 +113,7 @@ void setup() {
   Serial.println("GomiIoT follow (L298N) start");
   wifiMulti.addAP("STCN_Wireless2", "REDACTED");
   wifiMulti.addAP("auhikari-a3660f", "REDACTED");  // テザリングも登録（増やしてOK）
+  wifiMulti.addAP("obnizAP2", "REDACTED");             // IFLINK EXPO 会場WiFi
   connectWiFi();
 }
 
