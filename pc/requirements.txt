@@ -1,7 +1,0 @@
-# PC側サーバー（pc_server.py / train_tissue.py）に必要なPythonパッケージ。
-# NixOSの人は shell.nix を使う（nix-shell）。それ以外(Windows/Mac/普通のLinux)は:
-#   python -m venv venv
-#   venv\Scripts\activate        (Windows)  /  source venv/bin/activate  (Mac/Linux)
-#   pip install -r requirements.txt
-opencv-python
-ultralytics
