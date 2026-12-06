@@ -24,8 +24,8 @@ class Motor:
     def __init__(self, pin_in1, pin_in2):
         self.in1 = PWM(Pin(pin_in1))
         self.in2 = PWM(Pin(pin_in2))
-        self.in1.freq(1000)
-        self.in2.freq(1000)
+        self.in1.freq(20000)
+        self.in2.freq(20000)
         self.stop()
 
     def forward(self, speed=65535):
