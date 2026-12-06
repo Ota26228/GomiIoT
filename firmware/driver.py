@@ -103,9 +103,12 @@ class Ultrasonic:
         self.trig.high()
         time.sleep_us(10)
         self.trig.low()
+        time.sleep_us(200)  # TRIGの漏れが落ち着くまで待つ
         duration = time_pulse_us(self.echo, 1, 30000)
         if duration < 0:
             return 999  # タイムアウト=障害物なし扱い
+        if duration < 150:
+            return 999  # 2.5cm以下は誤検知として無視
         return duration * 0.0343 / 2
 
     def obstacle(self):
