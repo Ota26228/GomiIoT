@@ -21,24 +21,23 @@ LED_COUNT = 4   # 個数はキットで要確認
 
 # ── モーター ─────────────────────────────────
 class Motor:
+    # GPIO2(ブザー)とGPIO18がPWM Slice1を共有するためPWMではなくPin.OUTを使用
     def __init__(self, pin_in1, pin_in2):
-        self.in1 = PWM(Pin(pin_in1))
-        self.in2 = PWM(Pin(pin_in2))
-        self.in1.freq(20000)
-        self.in2.freq(20000)
+        self.in1 = Pin(pin_in1, Pin.OUT)
+        self.in2 = Pin(pin_in2, Pin.OUT)
         self.stop()
 
-    def forward(self, speed=65535):
-        self.in1.duty_u16(speed)
-        self.in2.duty_u16(0)
+    def forward(self, speed=None):
+        self.in1.high()
+        self.in2.low()
 
-    def reverse(self, speed=65535):
-        self.in1.duty_u16(0)
-        self.in2.duty_u16(speed)
+    def reverse(self, speed=None):
+        self.in1.low()
+        self.in2.high()
 
     def stop(self):
-        self.in1.duty_u16(0)
-        self.in2.duty_u16(0)
+        self.in1.low()
+        self.in2.low()
 
 class Drive:
     """メカナムホイール4WD"""
