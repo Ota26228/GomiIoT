@@ -94,11 +94,7 @@ class Robot:
             self.drive.stop()
             self.led.obstacle()
             self.buzzer.klaxon()
-            # 障害物がなくなるまで待機
-            while self.sonic.obstacle():
-                time.sleep_ms(100)
-            self.led.moving() if self.state == MOVING else self.led.patrolling()
-            return True
+            return True  # whileループなし: 10msごとに再チェックしてserver.handle()をブロックしない
         return False
 
     # ── 駅の到着判定 ──────────────────────────
