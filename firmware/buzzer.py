@@ -1,8 +1,7 @@
 from machine import Pin, PWM
 import time
 
-# TODO: ピン番号をFreenoveのチュートリアルPDFで確認する
-BUZZER_PIN = 17
+BUZZER_PIN = 2  # GPIO2（パッシブブザー、PWM制御）
 
 class Buzzer:
     def __init__(self):
