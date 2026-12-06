@@ -90,12 +90,7 @@ class Robot:
     # ── 障害物検知 ────────────────────────────
 
     def _check_obstacle(self):
-        if self.sonic.obstacle():
-            self.drive.stop()
-            self.led.obstacle()
-            self.buzzer.klaxon()
-            return True  # whileループなし: 10msごとに再チェックしてserver.handle()をブロックしない
-        return False
+        return False  # TODO: バッテリー到着後にセンサ調整して有効化
 
     # ── 駅の到着判定 ──────────────────────────
 
