@@ -95,7 +95,7 @@ class Ultrasonic:
 
     def __init__(self):
         self.trig = Pin(TRIG, Pin.OUT)
-        self.echo = Pin(ECHO, Pin.IN)
+        self.echo = Pin(ECHO, Pin.IN, Pin.PULL_DOWN)
 
     def distance_cm(self):
         self.trig.low()
