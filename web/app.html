@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>UberDustBox</title>
+  <style>
+    :root {
+      --bg: #111;
+      --card: #1e1e1e;
+      --border: #2e2e2e;
+      --text: #f0f0f0;
+      --sub: #888;
+      --accent: #f59e0b;
+      --accent-dark: #d97706;
+      --danger: #ef4444;
+      --green: #22c55e;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      min-height: 100vh;
+      padding: 20px 16px 40px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* ヘッダー */
+    header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 0 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .logo { font-size: 28px; }
+    h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
+    h1 span { color: var(--accent); }
+
+    /* 状態カード */
+    .status-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .status-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--sub);
+      flex-shrink: 0;
+    }
+    .status-dot.patrolling { background: var(--accent); animation: pulse 1.5s infinite; }
+    .status-dot.moving     { background: var(--green);  animation: pulse 0.8s infinite; }
+    .status-dot.waiting    { background: #3b82f6; }
+    .status-dot.offline    { background: var(--danger); }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.4; }
+    }
+    .status-text { font-size: 14px; }
+    .status-label { font-weight: 600; }
+    .status-sub { color: var(--sub); font-size: 12px; margin-top: 2px; }
+
+    /* セクションラベル */
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--sub);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    /* 駅ボタン */
+    .stations {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .station-btn {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 18px 8px;
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.15s, background 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .station-btn .station-name { font-size: 18px; margin-bottom: 2px; }
+    .station-btn .station-label { font-size: 11px; color: var(--sub); }
+    .station-btn.selected {
+      border-color: var(--accent);
+      background: rgba(245,158,11,0.12);
+    }
+    .station-btn.selected .station-label { color: var(--accent); }
+
+    /* 配達オプション */
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .option-btn {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      cursor: pointer;
+      padding: 16px 12px;
+      text-align: center;
+      transition: border-color 0.15s, background 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .option-btn .option-icon { font-size: 24px; margin-bottom: 6px; }
+    .option-btn .option-name { font-size: 13px; font-weight: 600; }
+    .option-btn .option-desc { font-size: 11px; color: var(--sub); margin-top: 2px; }
+    .option-btn.selected {
+      border-color: var(--accent);
+      background: rgba(245,158,11,0.12);
+    }
+
+    /* 注文ボタン */
+    .order-btn {
+      width: 100%;
+      background: var(--accent);
+      border: none;
+      border-radius: var(--radius);
+      color: #000;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 18px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      -webkit-tap-highlight-color: transparent;
+      margin-bottom: 20px;
+    }
+    .order-btn:active { transform: scale(0.98); }
+    .order-btn:disabled {
+      background: var(--border);
+      color: var(--sub);
+      cursor: not-allowed;
+    }
+
+    /* キュー */
+    .queue-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .queue-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .queue-empty { font-size: 13px; color: var(--sub); }
+    .queue-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .queue-item:last-child { border-bottom: none; }
+    .queue-num {
+      width: 20px; height: 20px;
+      background: var(--border);
+      border-radius: 50%;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .queue-mode { color: var(--sub); font-size: 12px; margin-left: auto; }
+
+    /* トースト */
+    .toast {
+      position: fixed;
+      bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #222;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: transform 0.3s ease;
+      pointer-events: none;
+      z-index: 100;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.success { border-color: var(--green); color: var(--green); }
+    .toast.error   { border-color: var(--danger); color: var(--danger); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">🗑️</div>
+    <h1>Uber<span>DustBox</span></h1>
+  </header>
+
+  <!-- 状態表示 -->
+  <div class="status-card">
+    <div class="status-dot offline" id="statusDot"></div>
+    <div class="status-text">
+      <div class="status-label" id="statusLabel">接続中...</div>
+      <div class="status-sub" id="statusSub"></div>
+    </div>
+  </div>
+
+  <!-- 駅選択 -->
+  <div class="section-label">配達先</div>
+  <div class="stations" id="stations">
+    <button class="station-btn" data-station="A" onclick="selectStation(this)">
+      <div class="station-name">駅 A</div>
+      <div class="station-label">エントランス</div>
+    </button>
+    <button class="station-btn" data-station="B" onclick="selectStation(this)">
+      <div class="station-name">駅 B</div>
+      <div class="station-label">中央</div>
+    </button>
+    <button class="station-btn" data-station="C" onclick="selectStation(this)">
+      <div class="station-name">駅 C</div>
+      <div class="station-label">奥</div>
+    </button>
+  </div>
+
+  <!-- 配達オプション -->
+  <div class="section-label">配達オプション</div>
+  <div class="options">
+    <button class="option-btn selected" data-mode="intercom" onclick="selectMode(this)">
+      <div class="option-icon">🔔</div>
+      <div class="option-name">インターホン</div>
+      <div class="option-desc">到着したら鳴らす</div>
+    </button>
+    <button class="option-btn" data-mode="contactless" onclick="selectMode(this)">
+      <div class="option-icon">📦</div>
+      <div class="option-name">置き配</div>
+      <div class="option-desc">静かに待機</div>
+    </button>
+  </div>
+
+  <!-- 注文ボタン -->
+  <button class="order-btn" id="orderBtn" onclick="submitOrder()" disabled>
+    駅を選んでください
+  </button>
+
+  <!-- 予約キュー -->
+  <div class="queue-card">
+    <div class="queue-title">📋 予約状況</div>
+    <div id="queueList"><div class="queue-empty">予約なし</div></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  // Pico W の IP（APモード時は通常 192.168.4.1）
+  const BASE_URL = "http://192.168.4.1";
+
+  let selectedStation = null;
+  let selectedMode = "intercom";
+
+  function selectStation(btn) {
+    document.querySelectorAll(".station-btn").forEach(b => b.classList.remove("selected"));
+    btn.classList.add("selected");
+    selectedStation = btn.dataset.station;
+    updateOrderBtn();
+  }
+
+  function selectMode(btn) {
+    document.querySelectorAll(".option-btn").forEach(b => b.classList.remove("selected"));
+    btn.classList.add("selected");
+    selectedMode = btn.dataset.mode;
+  }
+
+  function updateOrderBtn() {
+    const btn = document.getElementById("orderBtn");
+    if (selectedStation) {
+      btn.disabled = false;
+      const modeLabel = selectedMode === "intercom" ? "インターホン" : "置き配";
+      btn.textContent = `駅 ${selectedStation} に注文する（${modeLabel}）`;
+    } else {
+      btn.disabled = true;
+      btn.textContent = "駅を選んでください";
+    }
+  }
+
+  async function submitOrder() {
+    if (!selectedStation) return;
+    const btn = document.getElementById("orderBtn");
+    btn.disabled = true;
+
+    try {
+      const res = await fetch(`${BASE_URL}/order`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ station: selectedStation, mode: selectedMode }),
+      });
+      if (res.ok) {
+        showToast(`駅 ${selectedStation} に注文しました！`, "success");
+        // 選択をリセット
+        document.querySelectorAll(".station-btn").forEach(b => b.classList.remove("selected"));
+        selectedStation = null;
+        updateOrderBtn();
+      } else {
+        showToast("注文に失敗しました", "error");
+        btn.disabled = false;
+      }
+    } catch {
+      showToast("ゴミ箱に接続できません", "error");
+      btn.disabled = false;
+    }
+  }
+
+  // ステータスポーリング（1秒ごと）
+  async function pollStatus() {
+    try {
+      const res = await fetch(`${BASE_URL}/status`, { signal: AbortSignal.timeout(2000) });
+      const data = await res.json();
+      updateStatus(data);
+    } catch {
+      setOffline();
+    }
+  }
+
+  function updateStatus(data) {
+    const dot   = document.getElementById("statusDot");
+    const label = document.getElementById("statusLabel");
+    const sub   = document.getElementById("statusSub");
+
+    dot.className = `status-dot ${data.state}`;
+
+    const stateMap = {
+      patrolling: "巡回中",
+      moving:     `移動中 → 駅 ${data.current}`,
+      waiting:    `待機中（駅 ${data.current}）`,
+    };
+    label.textContent = stateMap[data.state] ?? data.state;
+    sub.textContent   = data.queue?.length ? `予約 ${data.queue.length} 件` : "";
+
+    renderQueue(data.queue ?? []);
+  }
+
+  function setOffline() {
+    document.getElementById("statusDot").className   = "status-dot offline";
+    document.getElementById("statusLabel").textContent = "オフライン";
+    document.getElementById("statusSub").textContent   = "ゴミ箱のWiFiに接続してください";
+  }
+
+  function renderQueue(queue) {
+    const list = document.getElementById("queueList");
+    if (queue.length === 0) {
+      list.innerHTML = `<div class="queue-empty">予約なし</div>`;
+      return;
+    }
+    const modeLabel = m => m === "intercom" ? "🔔 インターホン" : "📦 置き配";
+    list.innerHTML = queue.map((item, i) => `
+      <div class="queue-item">
+        <div class="queue-num">${i + 1}</div>
+        <div>駅 ${item.station}</div>
+        <div class="queue-mode">${modeLabel(item.mode)}</div>
+      </div>
+    `).join("");
+  }
+
+  function showToast(msg, type = "") {
+    const t = document.getElementById("toast");
+    t.textContent   = msg;
+    t.className     = `toast ${type} show`;
+    setTimeout(() => { t.className = `toast ${type}`; }, 2500);
+  }
+
+  // 起動時・定期ポーリング
+  pollStatus();
+  setInterval(pollStatus, 1000);
+</script>
+</body>
+</html>
